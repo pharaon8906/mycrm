@@ -5604,8 +5604,11 @@ async function phoneLookup(phone, company) {
 function phoneVerdict(rows, company) {
   const ords = rows.filter(r => r.order_id).sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
   const open = ords.filter(r => r.status !== 'Виконано' && r.status !== 'Скасовано');
-  const pick = l => (l.find(r => r.assignee) || {}).assignee || '';
-  const owner = pick(open) || pick(ords);
+  // Менеджер клієнта — той, у кого найбільше його замовлень (за рівності — хто отримав клієнта першим).
+  // Один переданий іншому запит не забирає клієнта: наступні заявки й далі йдуть основному менеджеру.
+  const cnt = {}, first = {};
+  ords.forEach(r => { if (!r.assignee) return; cnt[r.assignee] = (cnt[r.assignee] || 0) + 1; const t = String(r.created_at || ''); if (!(r.assignee in first) || t < first[r.assignee]) first[r.assignee] = t; });
+  const owner = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || first[a].localeCompare(first[b]))[0] || '';
   const named = rows.find(r => r.client && !nameIsPhone(r.client)) || rows.find(r => r.client) || {};
   return { rows, ords, open, owner, valid: owner && (company !== co || !teamOf(company).length || teamOf(company).includes(owner)) ? owner : '',   // список команди порожній — довіряємо імені з реального замовлення
     clientId: (rows.find(r => r.client_id) || {}).client_id || null, clientName: named.client || '' };
