@@ -1688,6 +1688,28 @@ body:not(.look-plain) .o-money { background: linear-gradient(160deg, color-mix(i
 #instBar .ok { background: var(--p2); color: #fff; } html.dark #instBar .ok { color: #0c0d10; }
 #instBar .no { background: none; color: inherit; opacity: .7; padding: 0 6px; }
 .dup-note .lnk { border: 0; background: none; padding: 0 4px; font: inherit; font-weight: 700; color: var(--p2); cursor: pointer; text-decoration: underline; }
+/* ---------- освіжений вигляд ---------- */
+body:not(.look-plain) { background: linear-gradient(180deg, color-mix(in srgb, var(--p2) 5%, var(--bg)) 0, var(--bg) 360px); background-attachment: fixed; }
+html.dark body:not(.look-plain) { background: linear-gradient(180deg, color-mix(in srgb, var(--p2) 7%, var(--bg)) 0, var(--bg) 360px); background-attachment: fixed; }
+body:not(.look-plain) .card { border-radius: 14px; }
+body:not(.look-plain) .card::after { right: 0; left: 0; top: 0; width: auto; height: 3px; border-radius: 0; background: linear-gradient(90deg, var(--sc, var(--p2)), transparent 75%); opacity: .85; }
+body:not(.look-plain) .card.cl::after { display: none; }
+body:not(.look-plain) .avatar { background: linear-gradient(135deg, hsl(var(--h, 220) 85% 92%), hsl(calc(var(--h, 220) + 28) 75% 84%)); color: hsl(var(--h, 220) 55% 28%); box-shadow: inset 0 0 0 1px hsl(var(--h, 220) 60% 80% / .6); }
+html.dark body:not(.look-plain) .avatar { background: linear-gradient(135deg, hsl(var(--h, 220) 35% 28%), hsl(calc(var(--h, 220) + 28) 35% 20%)); color: hsl(var(--h, 220) 80% 86%); box-shadow: inset 0 0 0 1px hsl(var(--h, 220) 40% 40% / .5); }
+body:not(.look-plain) .mav { background: hsl(var(--h, 220) 80% 90%); color: hsl(var(--h, 220) 55% 28%); }
+html.dark body:not(.look-plain) .mav { background: hsl(var(--h, 220) 30% 26%); color: hsl(var(--h, 220) 80% 86%); }
+body:not(.look-plain) .c-name { font-size: 15px; letter-spacing: -.015em; }
+body:not(.look-plain) .am .val { font-size: 21px; letter-spacing: -.03em; }
+body:not(.look-plain) .sum-tile, body:not(.look-plain) .td-tile { border-radius: 14px; background: var(--surface); }
+body:not(.look-plain) .sum-tile .sn, body:not(.look-plain) .td-tile .tn { font-size: 26px; letter-spacing: -.04em; }
+body:not(.look-plain) .sum-ic { border-radius: 10px; }
+body:not(.look-plain) .s-t { border-radius: 10px; }
+body:not(.look-plain) .btn-s, body:not(.look-plain) .btn-s:hover, body:not(.look-plain) .cal-add, body:not(.look-plain) .hdr-add, body:not(.look-plain) .fab-add { background: var(--p2); }
+body:not(.look-plain) .btn-s, body:not(.look-plain) .btn-s:hover { box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--p2) 80%, transparent); }
+body:not(.look-plain) .c-acts a { border-radius: 9px; }
+body:not(.look-plain) .chip { background: color-mix(in srgb, var(--line-soft) 80%, var(--surface)); }
+body:not(.look-plain) .td-hero { background: linear-gradient(120deg, color-mix(in srgb, var(--p2) 88%, #0b1220) 0%, color-mix(in srgb, var(--p2) 55%, #0b1220) 100%); }
+@media (min-width: 900px) { body:not(.look-plain) .n-i.active { box-shadow: none; } }
 </style>
 </head>
 <body>
@@ -1833,7 +1855,7 @@ body:not(.look-plain) .o-money { background: linear-gradient(160deg, color-mix(i
         <div class="fg"><label>Номер замовлення</label><input id="qnNum" placeholder="напр. WEB/26/..."></div>
       </div>
       <div class="dup-note" id="qnDup"></div>
-      <div class="fg"><label>Відповідальний (хто робить прорахунок)</label><select id="qnAs"></select></div>
+      <div class="fg"><label>Відповідальний (хто робить прорахунок)</label><select id="qnAs" onchange="qnAsManual = true"></select></div>
       <div class="fg"><label>Терміновість</label>
         <div class="seg urg-seg" id="qnUrg" style="margin-bottom:0">
           <button type="button" data-u="" class="on" onclick="qnSetUrg('')">Звичайна</button>
@@ -1930,7 +1952,7 @@ body:not(.look-plain) .o-money { background: linear-gradient(160deg, color-mix(i
     <div class="grid"><div class="fg"><label>Номер замовлення</label><input id="fPr" placeholder="напр. WEB/26/0947426"></div><div class="fg"><label>Фабрика 1</label><select id="fFa" onchange="renderFacPay()"></select></div></div>
     <div class="grid"><div class="fg"><label>Статус</label><select id="fSt" onchange="tglCan(); autoOnStatus(); oChip()"><option>Нова</option><option>Каталог надіслано</option><option>Кошторис</option><option>Підтверджено</option><option>Перевірка</option><option>В роботі</option><option>На складі</option><option>Виконано</option><option>Призупинено</option><option>Скасовано</option></select></div><div class="fg"><label>Дедлайн</label><input id="fDl" type="date"></div></div>
     <div id="autoHint" style="font-size:12px;color:var(--p2);margin:-6px 0 10px"></div>
-    <div class="fg"><label>Відповідальний</label><select id="fAs"></select><small class="fc-hint" id="fAsHint"></small></div>
+    <div class="fg"><label>Відповідальний</label><select id="fAs" onchange="fAsManual = true"></select><small class="fc-hint" id="fAsHint"></small></div>
     <div class="fg"><label>Терміновість</label><select id="fUrg"><option value="">Звичайна</option><option>Терміново</option><option>Дуже терміново</option></select></div>
     <div id="logWrap" style="display:none">
       <div class="sec" style="margin-top:6px">Журнал спілкування <span class="fld-hint">· дзвінки, повідомлення та їх результат</span></div>
@@ -2395,6 +2417,7 @@ const visibleOrder = o => !isMgr() || !o.assignee || o.assignee === ME();
 const statOrders = () => isMgr() ? orders.filter(o => o.assignee && o.assignee === ME()) : orders;
 // Відповідального вже призначено: змінити його може лише адмін
 const asLocked = o => isMgr() && !!(o && o.assignee);
+let fAsManual = false;   // відповідального в картці вибрали вручну
 function applyAsRules(o) {
   const el = document.getElementById('fAs'), hint = document.getElementById('fAsHint'); if (!el) return;
   if (hint) hint.textContent = '';
@@ -2743,7 +2766,8 @@ const asChip = o => o.assignee ? `<span class="chip as" style="--h:${hueOf(o.ass
 // Націнка замовлення, % (від ціни фабрик); null — якщо собівартість не вказана
 const markupOf = o => { const c = orderCost(o), s = n(o.sale_price_ht); return c > 0 && s > 0 ? (s - c) / c * 100 : null; };
 const LOW_MK = () => { const v = parseFloat(LS.get('crm_min_markup', '15')); return isNaN(v) ? 15 : v; };
-let qnTargetCo = 'heimek';                               // для якої компанії створюється заявка
+let qnTargetCo = 'heimek';
+let qnAsManual = false;   // відповідального в «Новій заявці» вибрали вручну                               // для якої компанії створюється заявка
 function qnSetCo(k) {
   qnTargetCo = k;
   document.querySelectorAll('#qnCoSeg button').forEach(b => b.classList.toggle('on', b.dataset.co === k));
@@ -4930,7 +4954,8 @@ async function newRequest() {
   const cross = target !== co;   // заявка для іншої компанії
 
   // Звірка номера: дубль заборонено (адміну — з підтвердженням); заявка йде тому самому менеджеру; клієнт не дублюється
-  const guard = await phoneGuard(phone, target);
+  const asSel = document.getElementById('qnAs').value, manualAs = (qnAsManual && asSel && asSel !== AS_AUTO) ? asSel : '';
+  const guard = await phoneGuard(phone, target, manualAs);
   if (!guard.ok) return;
   if (guard.v.clientId && guard.v.clientName && !nameIsPhone(guard.v.clientName)) name = guard.v.clientName;   // імʼя з бази замість введеного номера
 
@@ -4951,7 +4976,8 @@ async function newRequest() {
   // телефон зберігаємо прямо в заявці (щоб приймаюча компанія бачила його)
   const noteVal = (cross ? `↪ Заявка від ${CO_NAME[co]}\n` : '') + document.getElementById('qnNotes').value;
   let asg = document.getElementById('qnAs').value;
-  if (guard.v.valid) asg = guard.v.valid;            // номер уже веде цей менеджер
+  if (manualAs) asg = manualAs;                      // вибрано вручну: лише цей запит іде цьому менеджеру
+  else if (guard.v.valid) asg = guard.v.valid;       // номер уже веде цей менеджер
   else if (asg === AS_AUTO) asg = await pickAssignee(target);
   const o = { id:'NEW'+Date.now(), created_at:new Date().toISOString(), company:target, client:name, client_id:clientId, product:num, phone, factory:FACTORIES[0], status:'Нова', assignee: asg || null, urgency: qnUrgV || null,
               notes: noteVal, file_url: JSON.stringify(qnFiles) };
@@ -4965,7 +4991,7 @@ async function newRequest() {
   ['qnClient','qnPhone','qnNum','qnNotes'].forEach(i => document.getElementById(i).value = '');
   qnPhoneHint();
   LS.del('crm_draft_qn_' + co);
-  setAs('qnAs', qnAsDefault()); qnSetUrg('');
+  setAs('qnAs', qnAsDefault()); qnSetUrg(''); qnAsManual = false;
   autoGrow(document.getElementById('qnNotes'));
   qnFiles = []; renderQnFiles();
   await sync(); renderNew();
@@ -5295,9 +5321,9 @@ async function saveO() {
   if (!editId) {
     const cn0 = document.getElementById('fCl').value.trim(), ph0 = (document.getElementById('fClPh') ? document.getElementById('fClPh').value.trim() : '') || (phoneLike(cn0) ? cn0 : '');
     if (phoneKey(ph0)) {
-      const g = await phoneGuard(ph0, co);
+      const g = await phoneGuard(ph0, co, fAsManual ? document.getElementById('fAs').value : '');
       if (!g.ok) return;
-      if (g.v.valid) { setAs('fAs', g.v.valid); viaRpc = isMgr() && g.v.valid !== ME(); }       // той самий менеджер, що вів цей номер
+      if (g.v.valid && !fAsManual) { setAs('fAs', g.v.valid); viaRpc = isMgr() && g.v.valid !== ME(); }       // той самий менеджер, що вів цей номер
     }
   }
   const o = { id: editId || 'NEW'+Date.now(), company: co, client: document.getElementById('fCl').value, product: document.getElementById('fPr').value, factory: document.getElementById('fFa').value, status: document.getElementById('fSt').value, assignee: document.getElementById('fAs').value || null, urgency: document.getElementById('fUrg').value || null, factory_ordered: document.getElementById('fOr').value || null, eta_date: document.getElementById('fEta').value || null, sale_price_ht: n(document.getElementById('fSa').value), tva_rate: n(document.getElementById('fTv').value), total_ttc: n(document.getElementById('fTt').value), cost_price: n(document.getElementById('fCo').value), install_cost: n(document.getElementById('fIn').value), delivery: n(document.getElementById('fDe').value), paid_amount: payTotal(), payments: curPay, factory_payments: curFacPay, factory_prepay: n(document.getElementById('fFaPa').value), factory2: document.getElementById('fFa2').value || null, cost_price2: n(document.getElementById('fCo2').value), factory_prepay2: n(document.getElementById('fFaPa2').value), deadline: document.getElementById('fDl').value || null, reminder_date: document.getElementById('fRe').value || null, notes: document.getElementById('fNo').value, cancel_reason: document.getElementById('fCan').value, file_url: JSON.stringify(curFiles), check_measured: document.getElementById('fChM').checked, check_ordered: document.getElementById('fChO').checked, check_storage: document.getElementById('fChS').checked, check_installed: document.getElementById('fChI').checked };
@@ -5417,7 +5443,7 @@ const openO = id => {
   ['logText', 'logRes'].forEach(i => { const el = document.getElementById(i); if (el) el.value = ''; });   // недописаний коментар від іншого замовлення не переносимо
   document.getElementById('logKind').value = 'call';
   setAs('fAs', id ? o.assignee : ME());     // нове замовлення за замовчуванням призначається на мене
-  applyAsRules(id ? o : null);
+  applyAsRules(id ? o : null); fAsManual = false;
   // Історія змін — лише для наявного замовлення; вантажиться, коли розгорнути
   const hb = document.getElementById('histBox');
   hb.open = false; hb.style.display = id ? 'block' : 'none';
@@ -5590,14 +5616,16 @@ function phoneDesc(v, company, noWhere) {
   return `${v.clientName || 'клієнт'}${where} · веде ${v.owner || 'ніхто'}` + (v.open.length ? ` · відкрито: ${opens}` : v.ords.length ? ' · усі замовлення закриті' : '');
 }
 // Перед створенням: менеджер не може зробити дубль; адмін — лише після підтвердження
-async function phoneGuard(phone, company) {
+async function phoneGuard(phone, company, manualAs) {
   const v = phoneVerdict(await phoneLookup(phone, company), company);
   if (!v.rows.length || !v.open.length || company !== co) return { ok: true, v };   // заявка в іншу компанію не блокується: вона прив'язується до наявного клієнта й менеджера
   const desc = phoneDesc(v, company);
-  const other = v.valid && v.valid !== ME();
-  const msg = other
-    ? `Це постійний клієнт: ${desc}.\n\nСтворити новий запит і передати його менеджеру ${v.valid}? Клієнт у базі лишиться один.`
-    : `У клієнта вже є відкриті замовлення: ${desc}.\n\nСтворити ще один запит? Клієнт у базі лишиться один.`;
+  const to = manualAs || v.valid;
+  const msg = (manualAs && v.valid && manualAs !== v.valid)
+    ? `Клієнта веде ${v.valid}: ${desc}.\n\nСтворити новий запит і передати його менеджеру ${manualAs}? Передається лише цей запит, інші замовлення клієнта лишаються у ${v.valid}.`
+    : (to && to !== ME())
+      ? `Це постійний клієнт: ${desc}.\n\nСтворити новий запит і передати його менеджеру ${to}? Клієнт у базі лишиться один.`
+      : `У клієнта вже є відкриті замовлення: ${desc}.\n\nСтворити ще один запит? Клієнт у базі лишиться один.`;
   if (!confirm(msg)) return { ok: false, v };
   return { ok: true, v };
 }
@@ -5620,7 +5648,7 @@ function phoneHint(elId, phone, company, onVerdict) {
       if (xc) h += `<span class="sub">Дублікат не створюється: заявку буде прив'язано до цього клієнта${v.valid ? ' і передано: <b>' + esc(v.valid) + '</b>' : ''}.</span>`;
       else {
         if (v.open.length) h += `<span class="sub">Постійний клієнт: новий запит можна створити (з підтвердженням), дубль клієнта не зʼявиться.</span>`;
-        if (v.valid) h += `<span class="sub">Автоматично призначу: <b>${esc(v.valid)}</b></span>`;
+        if (v.valid) h += `<span class="sub">З «Автоматично» запит піде <b>${esc(v.valid)}</b>. Можна вибрати іншого менеджера — тоді йому перейде лише цей запит.</span>`;
       }
     }
     if (rows2.length) { if (!rows.length) cls += ' info'; h += `<span class="${rows.length ? 'sub' : ''}">Також є в ${CO_NAME[otherCo(company)]}: ${esc(phoneDesc(v2, otherCo(company), true))}</span>`; }
@@ -5630,12 +5658,12 @@ function phoneHint(elId, phone, company, onVerdict) {
 }
 function qnPhoneHint() {
   const nm = document.getElementById('qnClient').value.trim(), ph = document.getElementById('qnPhone').value.trim() || (phoneLike(nm) ? nm : '');
-  phoneHint('qnDup', ph, qnTargetCo, v => { if (v.valid) setAs('qnAs', v.valid); });
+  phoneHint('qnDup', ph, qnTargetCo);
 }
 function clPhoneHint() {
   if (editId) { const el = document.getElementById('clDup'); if (el) { el.innerHTML = ''; el.className = 'dup-note'; } return; }   // перевірка лише для нового замовлення
   const nm = document.getElementById('fCl').value.trim(), ph = document.getElementById('fClPh').value.trim() || (phoneLike(nm) ? nm : '');
-  phoneHint('clDup', ph, co, v => { if (v.valid && !isMgr()) setAs('fAs', v.valid); });
+  phoneHint('clDup', ph, co, v => { if (v.valid && !isMgr() && !fAsManual) setAs('fAs', v.valid); });
 }
 let dupGroups = [];
 function findDupGroups() {
