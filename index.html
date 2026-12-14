@@ -2538,10 +2538,27 @@ const orderPhone = o => o.phone || (clientOf(o) || {}).phone || '';   // тел�
 
 // Запис замовлення. Якщо в базі ще немає нової колонки (client_id, assignee — SQL не виконано), повторюємо без неї, щоб збереження не ламалось
 const OPT_COLS = { urgency: 'терміновість', factory_payments: 'список оплат фабрикам (загальні суми оплат збережено)', client_id: "прив'язка до клієнта", assignee: 'відповідальний', factory_ordered: 'дата замовлення на фабриці', eta_date: 'очікувана дата', last_contact: 'останній контакт' };
+// Вхід під іншим акаунтом або вихід в іншій вкладці цього браузера — ця вкладка лишалась зі старим (вже недійсним) входом
+// і запис падав з помилкою доступу. Тепер сторінка одразу перезавантажується під поточним входом.
+let _authUid = null;
+const _sessUid = v => { try { const j = JSON.parse(v || 'null'); return (j && (j.user || (j.currentSession && j.currentSession.user)) || {}).id || null; } catch (e) { return null; } };
+window.addEventListener('storage', e => {
+  if (!_authUid || !e.key || !/auth-token/.test(e.key)) return;
+  if (_sessUid(e.newValue) !== _authUid) location.reload();
+});
+try { _sb.auth.onAuthStateChange((ev, sess) => { if (_authUid && (ev === 'SIGNED_OUT' || (sess && sess.user && sess.user.id !== _authUid))) location.reload(); }); } catch (e) {}
+// Запит відхилено через недійсний вхід (401): пробуємо оновити вхід і повторити; не вийшло — просимо увійти знову
+async function authRetry(r, again) {
+  if (!r || !r.error || r.status !== 401) return r;
+  try { const x = await _sb.auth.refreshSession(); if (!x.error && x.data && x.data.session && x.data.session.user.id === _authUid) { const r2 = await again(); if (r2.status !== 401) return r2; } } catch (e) {}
+  alert('Вхід у програму застарів (можливо, в іншій вкладці увійшли під іншим акаунтом). Сторінку буде оновлено — увійдіть ще раз і повторіть дію.');
+  location.reload();
+  return r;
+}
 async function writeOrder(o, mode) {
   const run = row => mode === 'insert' ? _sb.from('orders').insert(row) : _sb.from('orders').upsert(row);
   const row = { ...o }, dropped = [];
-  let r = await run(row);
+  let r = await authRetry(await run(row), () => run(row));
   for (let i = 0; i < 6 && r.error; i++) {
     const m = /\b(client_id|assignee|factory_ordered|eta_date|last_contact|factory_payments|urgency)\b/.exec(r.error.message || '');
     if (!m || !(m[1] in row)) break;
@@ -2556,7 +2573,7 @@ async function writeOrder(o, mode) {
 // (звичайний запис у цьому випадку блокується правилом видимості). Якщо функції ще немає — звичайний запис.
 async function createRequest(o) {
   try {
-    const r = await _sb.rpc('create_request', { p: o });
+    const r = await authRetry(await _sb.rpc('create_request', { p: o }), () => _sb.rpc('create_request', { p: o }));
     if (!r.error) return r;
     if (!/create_request|schema cache|PGRST202|does not exist/i.test((r.error.message || '') + ' ' + (r.error.code || ''))) return r;
   } catch (e) {}
@@ -2980,7 +2997,7 @@ async function checkUser() {
     const isOwner = company === 'all';          // доступ до обох компаній
     co = isOwner ? 'heimek' : (company || 'heimek');
     ROLE = (prof && prof.role === 'manager') ? 'manager' : 'owner';   // немає колонки role — вважаємо власником
-    USER_EMAIL = session.user.email || '';
+    USER_EMAIL = session.user.email || ''; _authUid = session.user.id;
     MEMBER = (prof && prof.member_name) || '';
     document.body.classList.toggle('role-mgr', ROLE === 'manager');
     document.getElementById('setBtn').style.display = 'grid';
