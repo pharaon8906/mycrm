@@ -1710,6 +1710,9 @@ body:not(.look-plain) .c-acts a { border-radius: 9px; }
 body:not(.look-plain) .chip { background: color-mix(in srgb, var(--line-soft) 80%, var(--surface)); }
 body:not(.look-plain) .td-hero { background: linear-gradient(120deg, color-mix(in srgb, var(--p2) 88%, #0b1220) 0%, color-mix(in srgb, var(--p2) 55%, #0b1220) 100%); }
 @media (min-width: 900px) { body:not(.look-plain) .n-i.active { box-shadow: none; } }
+.st-click-box { cursor: pointer; transition: transform .15s, box-shadow .15s, border-color .15s; }
+.st-click-box:hover { transform: translateY(-1px); border-color: var(--line-in); box-shadow: var(--sh-card-h); }
+.fd-row .fd-sum { margin-left: auto; color: var(--warning); font-variant-numeric: tabular-nums; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -2246,6 +2249,14 @@ body:not(.look-plain) .td-hero { background: linear-gradient(120deg, color-mix(i
 
 <!-- ПІДКАЗКИ ДЛЯ НОВОГО КОРИСТУВАЧА -->
 <!-- ЩО НОВОГО (після оновлення) -->
+<!-- БОРГ ФАБРИКАМ: у яких замовленнях -->
+<div id="mFd" class="modal-w">
+  <div class="mbox" style="max-width:640px">
+    <div style="display:flex;justify-content:space-between;"><h3 id="fdTitle">Борг фабрикам</h3><i class="fa fa-times" onclick="closeM('mFd')"></i></div>
+    <div id="fdBody"></div>
+  </div>
+</div>
+
 <div id="mWhat" class="modal-w">
   <div class="mbox" style="max-width:560px">
     <div style="display:flex;justify-content:space-between;"><h3>Що нового</h3><i class="fa fa-times" onclick="closeM('mWhat')"></i></div>
@@ -5028,6 +5039,26 @@ const inPeriod = o => {
 };
 function setPeriod(p) { statPeriod = p; renderStats(); }
 
+// Борг фабрикам: список замовлень (тих самих, що в статистиці), де ще не все сплачено фабриці
+let _fdActive = [];
+function facDebtRows(f) {
+  return _fdActive.map(o => {
+    let d = 0; const parts = [];
+    if (o.factory && (!f || o.factory === f)) { const x = n(o.cost_price) - n(o.factory_prepay); if (x > 0.5) { d += x; parts.push(o.factory + ': ' + fN(Math.round(x)) + ' €'); } }
+    if (o.factory2 && (!f || o.factory2 === f)) { const x = n(o.cost_price2) - n(o.factory_prepay2); if (x > 0.5) { d += x; parts.push(o.factory2 + ': ' + fN(Math.round(x)) + ' €'); } }
+    return { o, d, parts };
+  }).filter(r => r.d > 0.5).sort((a, b) => b.d - a.d);
+}
+function openFacDebt(f) {
+  if (isMgr()) return;
+  const rows = facDebtRows(f), total = rows.reduce((t, r) => t + r.d, 0);
+  document.getElementById('fdTitle').textContent = 'Борг ' + (f ? 'фабриці ' + f : 'фабрикам') + ': ' + fN(Math.round(total)) + ' €';
+  document.getElementById('fdBody').innerHTML = rows.length
+    ? `<p style="font-size:12.5px;color:var(--muted);margin:0 0 10px">${rows.length} ${uaPl(rows.length, 'замовлення', 'замовлення', 'замовлень')} у роботі, де фабриці ще не сплачено повністю. Натисніть, щоб відкрити.</p>`
+      + rows.map(r => `<div class="sa-row fd-row" data-id="${esc(r.o.id)}" onclick="closeM('mFd'); setTimeout(() => openO(this.dataset.id), 60)">${avatarHtml(r.o.client)}<div class="st">${esc(r.o.client || 'Без імені')}${r.o.product ? ' · №' + esc(r.o.product) : ''}<small>${esc(r.o.status)}${r.o.assignee ? ' · ' + esc(r.o.assignee) : ''}${r.parts.length > 1 || !f ? ' · ' + esc(r.parts.join(' · ')) : ''}</small></div><b class="fd-sum">${fN(Math.round(r.d))} €</b></div>`).join('')
+    : '<div class="sa-empty">Боргу фабрикам немає</div>';
+  showModal('mFd');
+}
 function renderStats() {
   const container = document.getElementById('statsDisplay');
   const src = statOrders().filter(inPeriod);
@@ -5035,6 +5066,7 @@ function renderStats() {
   const ACTIVE = ['Підтверджено','Перевірка','В роботі','На складі'];
   const done   = src.filter(o => o.status === 'Виконано');
   const active = src.filter(o => ACTIVE.includes(o.status));
+  _fdActive = active;
   const sold   = src.filter(o => ACTIVE.includes(o.status) || o.status === 'Виконано');
   const sumTTC = a => a.reduce((s,o)=> s + n(o.total_ttc), 0);
 
@@ -5071,7 +5103,7 @@ function renderStats() {
       if (o.factory2 === f) { cnt++; fd += n(o.cost_price2)-n(o.factory_prepay2); }
     });
     if (!cnt && fd === 0) return;   // не показувати фабрики без замовлень у роботі
-    fHtml += `<div class="st-box"><b style="font-size:15px">${f}</b><small>${cnt} в роботі</small><span>Борг: ${fN(fd)} €</span></div>`;
+    fHtml += `<div class="st-box st-click-box" data-f="${esc(f)}" onclick="openFacDebt(this.dataset.f)" title="Показати замовлення з боргом"><b style="font-size:15px">${f}</b><small>${cnt} в роботі</small><span>Борг: ${fN(fd)} €</span></div>`;
   });
   if (!fHtml) fHtml = '<div class="st-box" style="grid-column:1/-1;text-align:center"><small>Немає замовлень у роботі</small></div>';
 
@@ -5089,7 +5121,7 @@ function renderStats() {
     </div>
     <div class="st-grid">
       <div class="st-box" ${mgr ? 'style="grid-column:1/-1"' : ''}><b style="color:var(--danger)">${fN(clientDebt)} €</b><small>Борг клієнтів</small></div>
-      ${mgr ? '' : `<div class="st-box"><b style="color:var(--warning)">${fN(factoryDebt)} €</b><small>Борг фабрикам (в роботі)</small></div>`}
+      ${mgr ? '' : `<div class="st-box st-click-box" onclick="openFacDebt('')" title="Показати замовлення з боргом"><b style="color:var(--warning)">${fN(factoryDebt)} €</b><small>Борг фабрикам (в роботі) <i class="fa fa-chevron-right" style="font-size:10px;opacity:.6"></i></small></div>`}
     </div>
     <h4 class="st-h"><span>Замовлення за статусами</span>${mgr ? '' : '<button class="btn-ghost" onclick="exportCSV()"><i class="fa fa-file-export"></i> Експорт CSV</button>'}</h4>
     <div class="cnt-grid">${cHtml}</div>
